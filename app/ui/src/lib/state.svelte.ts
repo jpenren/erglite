@@ -46,6 +46,15 @@ export function applyTheme(theme: 'dark' | 'light') {
   try { localStorage.setItem('erglite.theme', theme); } catch { /* storage unavailable */ }
 }
 
+/** Fullscreen state is mirrored from the backend so external exits (ESC) can resync it. */
+export async function toggleFullscreen() {
+  app.fullscreen = await backend.toggleFullscreen();
+}
+
+export async function syncFullscreen() {
+  app.fullscreen = await backend.isFullscreen();
+}
+
 export async function init() {
   parseHash();
   window.addEventListener('hashchange', parseHash);

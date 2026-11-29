@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import SideNav from './lib/components/SideNav.svelte';
-  import { answer, answerGpx, app, dialog, gpxDialog, init, router } from './lib/state.svelte';
+  import { answer, answerGpx, app, dialog, gpxDialog, init, router, syncFullscreen, toggleFullscreen } from './lib/state.svelte';
+  import { backend } from './lib/backend';
   import { t } from './lib/i18n.svelte';
   import Home from './screens/Home.svelte';
   import Devices from './screens/Devices.svelte';
@@ -12,7 +13,30 @@
   import Summary from './screens/Summary.svelte';
   import History from './screens/History.svelte';
   import Settings from './screens/Settings.svelte';
-  onMount(() => { void init(); });
+  onMount(() => {
+    void init();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'F12' && !e.repeat) { e.preventDefault(); void toggleFullscreen(); }
+    };
+    // Keep the mirrored state in sync when fullscreen is exited outside the UI (ESC).
+    const onFullscreenChange = () => { void syncFullscreen(); };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    let offResize: (() => void) | undefined;
+    let disposed = false;
+    if (backend.kind === 'tauri') {
+      void import('@tauri-apps/api/window').then(async ({ getCurrentWindow }) => {
+        const off = await getCurrentWindow().onResized(() => { void syncFullscreen(); });
+        if (disposed) off(); else offResize = off;
+      }).catch(() => { /* resize sync unavailable */ });
+    }
+    return () => {
+      disposed = true;
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      offResize?.();
+    };
+  });
   const fullscreen = $derived(router.name === 'session');
 </script>
 

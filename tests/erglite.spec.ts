@@ -237,3 +237,29 @@ test.describe('ErgLite Session', () => {
     expect(box!.y + box!.height).toBeLessThanOrEqual(573);
   });
 });
+
+test.describe('ErgLite Fullscreen', () => {
+  test('should toggle with F12 on home and during a session, and resync after external exit', async ({ page }) => {
+    await page.goto('http://localhost:1420');
+    await page.waitForSelector('.shell', { timeout: 10000 });
+    const isFullscreen = () => page.evaluate(() => !!document.fullscreenElement);
+
+    await page.keyboard.press('F12');
+    await expect.poll(isFullscreen).toBe(true);
+    await expect(page.locator('header button[aria-label="Exit fullscreen"]')).toBeVisible();
+
+    // The Home listener is gone in a session, but F12 must still toggle.
+    await page.locator('article.card button:has-text("Ride")').first().click();
+    await page.waitForSelector('.ses', { timeout: 10000 });
+    await page.keyboard.press('F12');
+    await expect.poll(isFullscreen).toBe(false);
+
+    // Exiting outside the UI (ESC equivalent) must resync the button state.
+    await page.keyboard.press('F12');
+    await expect.poll(isFullscreen).toBe(true);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(isFullscreen).toBe(false);
+    await page.evaluate(() => { location.hash = '#/home'; });
+    await expect(page.locator('header button[aria-label="Fullscreen"]')).toBeVisible();
+  });
+});

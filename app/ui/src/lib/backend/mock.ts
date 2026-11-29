@@ -249,11 +249,13 @@ export class MockBackend implements Backend {
   async pauseSession() { if (this.session?.status === 'running') this.session.status = 'paused'; }
   async resumeSession() { if (this.session?.status === 'paused') { this.session.status = 'countdown'; this.session.countdown = 3; } }
   async skipSegment() { const s = this.session; if (s && s.idx < s.segs.length - 1) { s.idx += 1; s.segEl = 0; s.segDist = 0; s.grade = null; } else if (s) { s.status = 'finished'; } }
-  async toggleFullscreen() {
+  async toggleFullscreen(): Promise<boolean> {
     const el = document.documentElement;
     if (document.fullscreenElement) await document.exitFullscreen?.();
     else await el.requestFullscreen?.();
+    return !!document.fullscreenElement;
   }
+  async isFullscreen() { return !!document.fullscreenElement; }
   async adjustIntensity(d: number) { if (this.session) this.session.intensity = clamp(this.session.intensity + d, -50, 50); }
   async setDifficulty(k: number) { if (this.session) this.session.difficulty = clamp(k, 0, 1.5); }
   async stopSession(): Promise<Summary> {

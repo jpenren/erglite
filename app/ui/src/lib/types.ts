@@ -69,8 +69,9 @@ export interface Backend {
   resumeSession(): Promise<void>;
   stopSession(): Promise<Summary>;
   skipSegment(): Promise<void>;
-  /** Toggle fullscreen mode of the main window. */
-  toggleFullscreen(): Promise<void>;
+  /** Toggle fullscreen mode of the main window and return the resulting state. */
+  toggleFullscreen(): Promise<boolean>;
+  isFullscreen(): Promise<boolean>;
   adjustIntensity(deltaPct: number): Promise<void>;
   setDifficulty(scale: number): Promise<void>;
   listSessions(): Promise<SessionRecord[]>;

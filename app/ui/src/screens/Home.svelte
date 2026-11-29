@@ -1,19 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import Icon from '../lib/components/Icon.svelte';
   import WorkoutCard from '../lib/components/WorkoutCard.svelte';
-  import { app, freeRideWorkout, go, startRide } from '../lib/state.svelte';
+  import { app, freeRideWorkout, go, startRide, toggleFullscreen } from '../lib/state.svelte';
   import { backend } from '../lib/backend';
   import { i18n, t } from '../lib/i18n.svelte';
   import { fmtDuration } from '../lib/workout';
   let pct = $state(65);
   const fullscreen = $derived(app.fullscreen);
-  async function toggleFullscreen() { app.fullscreen = !app.fullscreen; await backend.toggleFullscreen(); }
-  onMount(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'F12' && app.fullscreen) { app.fullscreen = false; void backend.toggleFullscreen(); } };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
   const watts = $derived(Math.round((app.profile.ftp_w * pct) / 100));
   const featured = $derived(app.workouts.slice(0, 3));
   const rides = $derived(app.sessions.slice(0, 3));

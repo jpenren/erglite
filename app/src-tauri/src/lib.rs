@@ -296,13 +296,20 @@ fn resume_session(state: State<'_, AppState>) -> Result<(), String> { send(&stat
 #[tauri::command]
 fn skip_segment(state: State<'_, AppState>) -> Result<(), String> { send(&state, Control::Skip) }
 
-/// Toggle fullscreen mode of the main window.
+/// Read the fullscreen state of the main window.
 #[tauri::command]
-fn toggle_fullscreen(app: AppHandle) -> Result<(), String> {
+fn is_fullscreen(app: AppHandle) -> Result<bool, String> {
+    let window = app.get_webview_window("main").ok_or("main window not found")?;
+    window.is_fullscreen().map_err(err)
+}
+
+/// Toggle fullscreen mode of the main window and return the resulting state.
+#[tauri::command]
+fn toggle_fullscreen(app: AppHandle) -> Result<bool, String> {
     let window = app.get_webview_window("main").ok_or("main window not found")?;
     let is_fullscreen = window.is_fullscreen().map_err(err)?;
     window.set_fullscreen(!is_fullscreen).map_err(err)?;
-    Ok(())
+    Ok(!is_fullscreen)
 }
 #[tauri::command]
 fn adjust_intensity(state: State<'_, AppState>, delta_pct: f32) -> Result<(), String> { send(&state, Control::Intensity(delta_pct)) }
@@ -374,7 +381,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_profile, set_profile, list_workouts, save_workout, delete_workout, import_workout,
             scan_devices, connect_trainer, disconnect_trainer, start_session, pause_session,
-            resume_session, skip_segment, toggle_fullscreen, adjust_intensity, set_difficulty, stop_session,
+            resume_session, skip_segment, toggle_fullscreen, is_fullscreen, adjust_intensity, set_difficulty, stop_session,
             list_sessions, session_samples, export_session,
         ])
         .run(tauri::generate_context!())
