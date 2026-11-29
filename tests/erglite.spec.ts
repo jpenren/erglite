@@ -160,3 +160,80 @@ test.describe('ErgLite Settings', () => {
     await expect(page.locator('text=local SQLite database')).toBeVisible();
   });
 });
+
+test.describe('ErgLite Session', () => {
+  test.beforeEach(async ({ page }) => {
+    // Fake timers: the mock backend drives the session with
+    // setTimeout/setInterval, so frozen virtual time makes the countdown
+    // deterministic instead of racing the 3-second real countdown.
+    await page.clock.install();
+    await page.goto('http://localhost:1420');
+    await page.waitForSelector('.shell', { timeout: 10000 });
+    await page.clock.pauseAt(new Date(Date.now() + 10_000));
+    // Ride the first workout card (Sweet Spot 3x8); the mock backend
+    // auto-connects the virtual trainer (700 ms) and starts a countdown.
+    await page.locator('article.card button:has-text("Ride")').first().click();
+    await page.clock.runFor(750); // connect + session start + first tick ("Get ready 2")
+    await page.waitForSelector('.ses', { timeout: 10000 });
+  });
+
+  test('should skip block during countdown', async ({ page }) => {
+    await expect(page.locator('.ses .overlay')).toBeVisible();
+    await page.locator('footer button:has-text("Skip block")').click();
+    await page.clock.runFor(1000); // next tick broadcasts the new segment
+    // The block indicator moves on to the next segment...
+    await expect(page.locator('.ses header p.muted')).toContainText('Block 2');
+    // ...the countdown keeps running on the new block...
+    await expect(page.locator('.ses .overlay')).toBeVisible();
+    // ...and the profile cursor sits at the start of the new block.
+    await expect(page.locator('.ses .chart svg polygon').first()).toHaveClass(/past/);
+  });
+
+  test('should skip block while running', async ({ page }) => {
+    await page.clock.runFor(2500); // countdown runs out -> running
+    await expect(page.locator('.ses .overlay')).toBeHidden();
+    await page.locator('footer button:has-text("Skip block")').click();
+    await page.clock.runFor(1000);
+    await expect(page.locator('.ses header p.muted')).toContainText('Block 2');
+    await expect(page.locator('.ses .overlay')).toBeHidden();
+  });
+
+  test('should move the profile cursor to the next block when skipping', async ({ page }) => {
+    await page.clock.runFor(2500); // running
+    // Right edge of the first block in the chart's 0-1000 viewBox space.
+    const firstBlockEndX = await page.evaluate(() => {
+      const pts = document.querySelector('.ses .chart svg polygon')?.getAttribute('points') ?? '';
+      return +(pts.trim().split(/\s+/).pop() ?? '0,0').split(',')[0];
+    });
+    const cursorX = () =>
+      page.locator('.ses .chart svg .cursor').getAttribute('x1').then((x) => +(x ?? 0));
+    // Before the skip the cursor is inside the first block...
+    expect(await cursorX()).toBeLessThan(firstBlockEndX);
+    await page.locator('footer button:has-text("Skip block")').click();
+    await page.clock.runFor(1000); // next tick broadcasts the new segment
+    // ...and after it the cursor jumps to the start of the next block,
+    // dimming the skipped block as "past".
+    expect(await cursorX()).toBeGreaterThanOrEqual(firstBlockEndX);
+    await expect(page.locator('.ses .chart svg polygon').first()).toHaveClass(/past/);
+  });
+
+  test('should skip block while paused', async ({ page }) => {
+    await page.clock.runFor(2500); // running
+    await page.locator('footer button.main').click(); // pause
+    await page.clock.runFor(1000); // next tick broadcasts the paused state
+    await expect(page.locator('.ses .overlay')).toBeVisible();
+    await page.locator('footer button:has-text("Skip block")').click();
+    await page.clock.runFor(1000);
+    await expect(page.locator('.ses header p.muted')).toContainText('Block 2');
+    // Still paused: the overlay keeps offering the resume button.
+    await expect(page.locator('.ses .overlay button:has-text("Resume")')).toBeVisible();
+  });
+
+  test('should keep footer controls visible on short HiDPI-like viewports', async ({ page }) => {
+    // 1360x860 device px at 1.5x scaling (e.g. 144 dpi) => 907x573 CSS px.
+    await page.setViewportSize({ width: 907, height: 573 });
+    const box = await page.locator('.ses footer').boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(573);
+  });
+});

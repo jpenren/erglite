@@ -6,7 +6,7 @@
   import { app, ask, finishRide, go } from '../lib/state.svelte';
   import { backend } from '../lib/backend';
   import { t } from '../lib/i18n.svelte';
-  import { flatten, fmtDuration, fmtKm, gradeBand, gradeColor, plannedDistanceM, plannedTimeS, segmentPct, timeBlocks, zoneColor, zoneForPct, zoneName } from '../lib/workout';
+  import { flatten, fmtDuration, fmtKm, gradeBand, gradeColor, plannedDistanceM, plannedTimeS, segmentPct, timeBlocks, timeOf, zoneColor, zoneForPct, zoneName } from '../lib/workout';
   import { averageGrade } from '../lib/physics';
   import type { Key } from '../lib/i18n.svelte';
   const BANDS: Key[] = ['rt.steepDescent', 'rt.descent', 'rt.flatLegend', 'rt.climbLegend', 'rt.hard', 'rt.veryHard'];
@@ -53,6 +53,18 @@
     return tr.map((v, i) => `${(i / 179) * 300},${46 - ((v - lo) / Math.max(hi - lo, 1)) * 42}`).join(' ');
   });
   const paused = $derived(tick?.status === 'paused');
+  /** Profile-chart cursor: planned position of the current segment (cumulative start plus
+   * progress). Wall-clock elapsed time is not used because it does not jump when a block is
+   * skipped, which would leave the cursor behind the current block. */
+  const cursorS = $derived.by(() => {
+    if (!tick || !w) return null;
+    const i = Math.min(tick.segment_index, segs.length - 1);
+    let start = 0;
+    for (let j = 0; j < i; j++) start += timeOf(segs[j].end) ?? 0;
+    if (tick.status === 'countdown') return start;
+    const len = segs[i] ? (timeOf(segs[i].end) ?? 0) : 0;
+    return start + Math.min(Math.max(tick.segment_progress, 0), 1) * len;
+  });
   async function toggle() { if (paused) await backend.resumeSession(); else await backend.pauseSession(); }
   async function end() { if (await ask(t('ses.confirmFinish'))) await finishRide(); }
   async function difficulty(delta: number) { if (!s) return; s.difficulty = Math.round(Math.min(Math.max(s.difficulty + delta, 0), 1.5) * 100) / 100; await backend.setDifficulty(s.difficulty); }
@@ -100,7 +112,7 @@
       {#if isRoute && w.route}
         <div class="fillbox"><ElevationProfile points={w.route.points} cursorM={tick?.route_pos_m ?? 0} fill /></div>
       {:else}
-        <div class="fillbox"><WorkoutProfile {blocks} cursorS={tick?.status === 'countdown' ? 0 : (tick?.elapsed_s ?? 0)} fill /></div>
+        <div class="fillbox"><WorkoutProfile {blocks} {cursorS} fill /></div>
       {/if}
     </section>
 
@@ -146,11 +158,19 @@
   .tiles { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; } .tiles.route { grid-template-columns: 1.5fr 1fr 1fr 1fr; }
   .chart { padding: 14px 18px 8px; flex: 1; min-height: 170px; display: flex; flex-direction: column; } .fillbox { flex: 1; min-height: 0; }
   .info { display: flex; justify-content: space-between; font-size: 18px; } .info b { color: var(--text); }
-  footer { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; position: relative; } footer .main { min-width: 190px; }
+  footer { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; position: relative; z-index: 6; } footer .main { min-width: 190px; }
   .track { position: relative; height: 10px; background: var(--border-subtle); border-radius: 5px; margin: 14px 0 8px; } .track i { position: absolute; top: 0; bottom: 0; background: var(--ok); border-radius: 5px; opacity: .85; } .track b { position: absolute; top: -4px; width: 4px; height: 18px; background: var(--text); border-radius: 2px; transform: translateX(-2px); }
   .spark { width: 100%; height: 46px; } .spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
   .overlay { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(8px); display: grid; place-items: center; text-align: center; z-index: 5; }
   .count { font-size: 220px; font-weight: 700; color: var(--accent); animation: pop 1s ease-out infinite; } @keyframes pop { from { transform: scale(1.12); opacity: .4; } to { transform: scale(1); opacity: 1; } }
   .pause { padding: 32px 44px; display: flex; flex-direction: column; gap: 18px; align-items: center; }
   .demo { position: absolute; right: 0; bottom: 0; display: flex; gap: 6px; align-items: center; color: var(--text-muted); } .demo button { all: unset; cursor: pointer; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; } .demo button.on { background: var(--surface-selected); color: var(--text); }
+
+  /* Short viewports (HiDPI scaling shrinks the CSS viewport): compact the
+     layout so the footer controls stay visible and reachable. */
+  @media (max-height: 640px) {
+    .ses { gap: 12px; padding: 16px 44px; }
+    .prog { font-size: 44px; }
+    .chart { min-height: 0; }
+  }
 </style>

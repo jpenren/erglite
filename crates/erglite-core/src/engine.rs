@@ -267,10 +267,15 @@ impl Engine {
         out
     }
 
-    /// Jump to the next segment.
+    /// Jump to the next segment. Also works while paused or during the
+    /// countdown: the countdown keeps running and the new segment's targets
+    /// apply once it ends. Skipping the last segment finishes the session.
     pub fn skip_segment(&mut self) -> Step {
         let mut out = Step::default();
-        if matches!(self.status, Status::Running | Status::Paused) {
+        if matches!(
+            self.status,
+            Status::Running | Status::Paused | Status::Countdown
+        ) {
             self.advance_segment(&mut out);
             if self.status == Status::Running {
                 self.emit_control(&mut out, 0);
@@ -675,6 +680,63 @@ mod tests {
             vec![TrainerCommand::SetTargetPower { watts: 180 }]
         );
         assert_eq!(e.snapshot().segment_index, 1);
+    }
+
+    #[test]
+    fn skip_segment_during_countdown_targets_next_segment() {
+        let w = workout(
+            vec![
+                seg(
+                    End::TimeS(100),
+                    Control::Power(PowerTarget::steady_pct(50.0)),
+                ),
+                seg(
+                    End::TimeS(100),
+                    Control::Power(PowerTarget::steady_pct(90.0)),
+                ),
+            ],
+            None,
+        );
+        let mut e = Engine::new(&w, cfg()).unwrap();
+        e.start();
+        assert_eq!(e.snapshot().status, Status::Countdown);
+
+        let step = e.skip_segment();
+        // No trainer command while counting down; the segment moves on and
+        // the countdown is preserved.
+        assert!(step.commands.is_empty());
+        assert_eq!(step.events, vec![EngineEvent::SegmentChanged { index: 1 }]);
+        assert_eq!(e.snapshot().segment_index, 1);
+        assert_eq!(e.snapshot().status, Status::Countdown);
+        assert_eq!(e.snapshot().countdown_s, 3);
+
+        // Once the countdown runs out, running starts on the new segment.
+        let cmds = run(&mut e, 3, None);
+        assert_eq!(e.snapshot().status, Status::Running);
+        assert_eq!(
+            cmds,
+            vec![
+                TrainerCommand::Start,
+                TrainerCommand::SetTargetPower { watts: 180 },
+            ]
+        );
+    }
+
+    #[test]
+    fn skip_segment_during_countdown_of_last_segment_finishes() {
+        let w = workout(
+            vec![seg(
+                End::TimeS(100),
+                Control::Power(PowerTarget::steady_pct(50.0)),
+            )],
+            None,
+        );
+        let mut e = Engine::new(&w, cfg()).unwrap();
+        e.start();
+        let step = e.skip_segment();
+        assert_eq!(e.snapshot().status, Status::Finished);
+        assert_eq!(step.commands, vec![TrainerCommand::Stop]);
+        assert_eq!(step.events, vec![EngineEvent::Finished]);
     }
 
     fn route_workout(points: Vec<(f64, f64)>, length: f64) -> Workout {
