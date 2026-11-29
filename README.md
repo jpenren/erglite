@@ -134,20 +134,20 @@ Pre-built installers and binaries are available on the [releases page](https://g
 
 ```bash
 # Debian/Ubuntu
-wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.4.0_amd64.deb
-sudo apt install ./ErgLite_0.4.0_amd64.deb
+wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.6.0_amd64.deb
+sudo apt install ./ErgLite_0.6.0_amd64.deb
 
 # Fedora/RHEL
-wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite-0.4.0-1.x86_64.rpm
-sudo dnf install ./ErgLite-0.4.0-1.x86_64.rpm
+wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite-0.6.0-1.x86_64.rpm
+sudo dnf install ./ErgLite-0.6.0-1.x86_64.rpm
 ```
 
 **Option 2: AppImage (portable)**
 
 ```bash
-wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.4.0_amd64.AppImage
-chmod +x ErgLite_0.4.0_amd64.AppImage
-./ErgLite_0.4.0_amd64.AppImage
+wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.6.0_amd64.AppImage
+chmod +x ErgLite_0.6.0_amd64.AppImage
+./ErgLite_0.6.0_amd64.AppImage
 ```
 
 **Option 3: Standalone binary (legacy)**
@@ -181,10 +181,10 @@ wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_univers
 
 ```bash
 # Intel (x86_64)
-wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.4.0_x86_64.dmg
+wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.6.0_x86_64.dmg
 
 # Apple Silicon (aarch64)
-wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.4.0_aarch64.dmg
+wget https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.6.0_aarch64.dmg
 ```
 
 **Option 3: Standalone binary (legacy)**
@@ -208,14 +208,14 @@ xattr -d com.apple.quarantine /Applications/ErgLite.app
 
 ```powershell
 # PowerShell
-Invoke-WebRequest -Uri "https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.4.0_x64_en-US.msi" -OutFile "ErgLite.msi"
+Invoke-WebRequest -Uri "https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.6.0_x64_en-US.msi" -OutFile "ErgLite.msi"
 msiexec /i ErgLite.msi
 ```
 
 **Option 2: NSIS Installer (user-wide, no admin)**
 
 ```powershell
-Invoke-WebRequest -Uri "https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.4.0_x64-setup.exe" -OutFile "ErgLite_setup.exe"
+Invoke-WebRequest -Uri "https://github.com/jpenren/erglite/releases/latest/download/ErgLite_0.6.0_x64-setup.exe" -OutFile "ErgLite_setup.exe"
 .\ErgLite_setup.exe
 ```
 

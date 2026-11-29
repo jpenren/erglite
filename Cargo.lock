@@ -998,7 +998,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-app"
-version = "0.4.0"
+version = "0.6.0"
 dependencies = [
  "erglite-core",
  "erglite-formats",
@@ -1014,7 +1014,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "clap",
  "erglite-core",
@@ -1027,7 +1027,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-core"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1036,7 +1036,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-formats"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "erglite-core",
  "quick-xml",
@@ -1045,7 +1045,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-ftms"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "proptest",
  "thiserror 2.0.21",
@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-runtime"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "erglite-core",
  "erglite-store",
@@ -1065,7 +1065,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-store"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "erglite-core",
  "rusqlite",
@@ -1077,7 +1077,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-transport"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "async-trait",
  "btleplug",
@@ -1093,7 +1093,7 @@ dependencies = [
 
 [[package]]
 name = "erglite-workspace"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "errno"
