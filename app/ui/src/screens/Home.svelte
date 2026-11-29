@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Icon from '../lib/components/Icon.svelte';
   import WorkoutCard from '../lib/components/WorkoutCard.svelte';
   import { app, freeRideWorkout, go, startRide } from '../lib/state.svelte';
@@ -6,6 +7,13 @@
   import { i18n, t } from '../lib/i18n.svelte';
   import { fmtDuration } from '../lib/workout';
   let pct = $state(65);
+  const fullscreen = $derived(app.fullscreen);
+  async function toggleFullscreen() { app.fullscreen = !app.fullscreen; await backend.toggleFullscreen(); }
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'F12' && app.fullscreen) { app.fullscreen = false; void backend.toggleFullscreen(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const watts = $derived(Math.round((app.profile.ftp_w * pct) / 100));
   const featured = $derived(app.workouts.slice(0, 3));
   const rides = $derived(app.sessions.slice(0, 3));
@@ -20,6 +28,9 @@
       <h1>{t('home.greeting')}</h1>
       <p class="muted">{t('home.sub')}</p>
     </div>
+    <button class="btn btn-ghost" onclick={toggleFullscreen} title={fullscreen ? t('ses.exitFullscreen') + ' (F12)' : t('ses.fullscreen') + ' (F12)'} aria-label={fullscreen ? t('ses.exitFullscreen') : t('ses.fullscreen')}>
+      <Icon name={fullscreen ? 'compress' : 'expand'} size={20} />
+    </button>
   </header>
 
   <section class="top grid">
@@ -79,7 +90,7 @@
 </div>
 
 <style>
-  .hero { margin-bottom: 26px; } h1 { font-size: 40px; margin: 6px 0; }
+  .hero { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; } h1 { font-size: 40px; margin: 6px 0; }
   .top { grid-template-columns: 1.4fr 1fr; margin-bottom: 36px; }
   .quick, .trainer { padding: 24px 28px; display: flex; flex-direction: column; gap: 10px; }
   .quick { background: radial-gradient(500px 220px at 100% 0, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), linear-gradient(180deg, var(--surface-raised), var(--surface)); }

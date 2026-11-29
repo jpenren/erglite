@@ -11,6 +11,7 @@ export const app = $state({
   sessions: [] as SessionRecord[],
   trainer: { state: 'disconnected' as ConnectionState, caps: null as Capabilities | null },
   theme: 'dark' as 'dark' | 'light',
+  fullscreen: false,
   session: null as null | {
     workout: Workout; workoutId: string | null; tick: TickEvent | null; trace: number[];
     difficulty: number; id: string | null;

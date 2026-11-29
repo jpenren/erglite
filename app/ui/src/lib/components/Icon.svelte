@@ -1,6 +1,6 @@
 <script lang="ts">
   // Minimal 24x24 stroke icons (MIT-licensed shapes drawn for this project).
-  type Name = 'home' | 'devices' | 'library' | 'route' | 'history' | 'settings' | 'play' | 'pause' | 'skip' | 'plus' | 'minus' | 'trash' | 'copy' | 'edit' | 'bolt' | 'heart' | 'download' | 'upload' | 'check' | 'back' | 'up' | 'down' | 'mountain' | 'clock' | 'stop';
+  type Name = 'home' | 'devices' | 'library' | 'route' | 'history' | 'settings' | 'play' | 'pause' | 'skip' | 'plus' | 'minus' | 'trash' | 'copy' | 'edit' | 'bolt' | 'heart' | 'download' | 'upload' | 'check' | 'back' | 'up' | 'down' | 'mountain' | 'clock' | 'stop' | 'expand' | 'compress';
   let { name, size = 20 }: { name: Name; size?: number } = $props();
   const paths: Record<Name, string> = {
     home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
@@ -17,6 +17,7 @@
     bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', heart: 'M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z',
     download: 'M12 3v12M7 10l5 5 5-5M4 20h16', upload: 'M12 15V3M7 8l5-5 5 5M4 20h16', check: 'M4 12l5 5L20 6',
     back: 'M15 5l-7 7 7 7', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6',
+    expand: 'M12 3l0 18M12 21l6 -6M12 21l-6 -6', compress: 'M6 6l12 12M18 6l-12 12',
   };
 </script>
 

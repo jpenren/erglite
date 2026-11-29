@@ -23,6 +23,7 @@ export function createTauriBackend(): Backend {
     resumeSession: () => call('resume_session'),
     stopSession: () => call('stop_session'),
     skipSegment: () => call('skip_segment'),
+    toggleFullscreen: () => call('toggle_fullscreen'),
     adjustIntensity: (deltaPct) => call('adjust_intensity', { deltaPct }),
     setDifficulty: (scale) => call('set_difficulty', { scale }),
     listSessions: () => call('list_sessions'),
