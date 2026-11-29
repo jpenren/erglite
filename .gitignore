@@ -10,3 +10,5 @@ app/src-tauri/gen
 .DS_Store
 test-results
 playwright-report
+.playwright-mcp/
+opencode.json
